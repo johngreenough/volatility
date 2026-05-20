@@ -4,7 +4,7 @@
 # Pipeline (mirrors the monolithic dashboard's Tab 5):
 #   1. Run IF + RF Hybrid (binary) on the selected core to get per-row probability.
 #   2. User picks a flagged point.
-#   3. extract_signal() builds a per-core z-score signal of deviating sensors.
+#   3. extract_signal() builds a SHAP-attribution signal for the flagged row.
 #   4. retrieve() pulls top-k fault docs from the persistent Chroma index.
 #   5. recommend() calls the LLM (default: ollama:hermes3:8b, local) with the
 #      fault docs and forces a structured JSON output via JSON-schema-constrained
@@ -76,6 +76,13 @@ def cached_kb_docs(kb_dir: str, fingerprint: str):
     return load_kb(kb_dir)
 
 
+@st.cache_resource(show_spinner="Building SHAP explainer…")
+def _get_shap_explainer(_model):
+    """Cache the TreeExplainer per model object — construction is the slow part."""
+    import shap
+    return shap.TreeExplainer(_model)
+
+
 @st.cache_data(show_spinner="Calling LLM…", ttl=60 * 60)
 def cached_recommendation(
     signal_json: str,
@@ -84,11 +91,11 @@ def cached_recommendation(
     fingerprint: str,
     model: str,
 ):
-    from modules.recommender import AlertSignal, FeatureDeviation
+    from modules.recommender import AlertSignal, FeatureContribution
 
     raw = json.loads(signal_json)
-    devs = [FeatureDeviation(**d) for d in raw.pop("deviating_features", [])]
-    signal = AlertSignal(deviating_features=devs, **raw)
+    contribs = [FeatureContribution(**d) for d in raw.pop("contributing_features", [])]
+    signal = AlertSignal(contributing_features=contribs, **raw)
 
     kb = load_kb(kb_dir)
     chosen = [d for d in kb if d.path.name in retrieved_sources]
@@ -100,7 +107,7 @@ def cached_recommendation(
 # ============================================================
 st.title("🤖 AI Recommendation")
 st.caption(
-    "Per-core z-score signal → hybrid Chroma retrieval (semantic + symptom-tag prior) → "
+    "SHAP attributions from the IF+RF model → hybrid Chroma retrieval (semantic + symptom-tag prior) → "
     "local LLM with JSON-schema-constrained output."
 )
 
@@ -242,17 +249,23 @@ chosen_prob = float(prob_arr[chosen_idx]) if prob_arr is not None else None
 chosen_pred = int(y_pred_rag[chosen_idx]) if y_pred_rag is not None else 1
 chosen_if = float(iforest_for_signal[chosen_idx]) if iforest_for_signal is not None else None
 
-# ---- Extract signal (cheap, no LLM yet) ----------------------------
-if_feats = artifacts.get("if_feats") or []
-feature_cols_for_signal = [c for c in if_feats if c != "iforest_score"]
+# ---- Extract signal (SHAP attributions for the flagged row) --------
+rf_model = artifacts.get("rf_if")
+if rf_model is None or df_used_rag is None:
+    st.error("IF+RF model or scored dataframe missing; cannot compute SHAP attributions.")
+    st.stop()
+
+shap_explainer = _get_shap_explainer(rf_model)
 
 signal = extract_signal(
     core_df_raw,
+    df_with_scores=df_used_rag,
     flagged_idx=chosen_idx,
-    feature_cols=feature_cols_for_signal,
+    model=rf_model,
     predicted_label=chosen_pred,
     probability=chosen_prob,
     iforest_score=chosen_if,
+    explainer=shap_explainer,
 )
 
 with st.expander("Signal sent to the LLM (raw)", expanded=False):

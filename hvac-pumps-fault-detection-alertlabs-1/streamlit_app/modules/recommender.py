@@ -3,7 +3,9 @@ Holistic HVAC fault recommendation via RAG.
 
 Pipeline:
   1. extract_signal(...)  → structured JSON describing *why* a point was flagged
-                            (per-core z-scores of the deviating features + trend).
+                            (top SHAP attributions from the trained classifier +
+                            physical direction vs the unit's normal baseline +
+                            short-term trend).
   2. retrieve(...)        → top-k KB chunks via hybrid retrieval:
                               - semantic search over a persistent Chroma index
                               - re-ranked with a deterministic symptom-tag prior
@@ -37,13 +39,21 @@ import pandas as pd
 # ============================================================
 
 @dataclass
-class FeatureDeviation:
+class FeatureContribution:
+    """A single feature's contribution to the model's prediction.
+
+    `shap_value` is the signed contribution to the failure-class log-odds (or
+    probability for newer SHAP versions). `direction` is the *physical* direction
+    of the raw value vs this core's normal-operation baseline (used both for KB
+    symptom-tag matching and for human readability). `pushes_toward` summarizes
+    the sign of the SHAP value.
+    """
     name: str
     value: float
     baseline_mean: float
-    baseline_std: float
-    z_score: float
-    direction: str  # "high" | "low"
+    shap_value: float
+    direction: str       # "high" | "low" (raw value vs baseline)
+    pushes_toward: str   # "failure" | "normal" (sign of shap_value)
 
 
 @dataclass
@@ -54,7 +64,7 @@ class AlertSignal:
     probability: float | None
     iforest_score: float | None
     lstm_ae_score: float | None
-    deviating_features: list[FeatureDeviation]
+    contributing_features: list[FeatureContribution]
     context: dict
     trend_summary: str = ""
 
@@ -62,76 +72,124 @@ class AlertSignal:
         return json.dumps(asdict(self), indent=2, default=float)
 
 
+def _align_to_model(model, df: pd.DataFrame) -> pd.DataFrame:
+    """Reindex df to the model's expected feature columns, filling missing with 0."""
+    if hasattr(model, "feature_names_in_"):
+        cols = list(model.feature_names_in_)
+    else:
+        cols = list(df.columns)
+    X = df.reindex(columns=cols, fill_value=0.0)
+    return X.replace([np.inf, -np.inf], np.nan).fillna(0.0)
+
+
+def _shap_row_for_class(sv, class_idx: int):
+    """Pick a 1-D feature-attribution array for one class on one row.
+
+    Normalizes the three shapes TreeExplainer.shap_values returns across versions:
+      - list of arrays (one per class):   sv[class_idx][0]
+      - 3-D array (1, n_feat, n_class):   sv[0, :, class_idx]
+      - 2-D array (1, n_feat):            sv[0]    (binary/regression single-output)
+    """
+    if isinstance(sv, list):
+        return np.asarray(sv[class_idx][0], dtype=float)
+    arr = np.asarray(sv, dtype=float)
+    if arr.ndim == 3:
+        return arr[0, :, class_idx]
+    if arr.ndim == 2:
+        return arr[0]
+    return arr.ravel()
+
+
 def extract_signal(
     core_history: pd.DataFrame,
+    df_with_scores: pd.DataFrame,
     flagged_idx: int,
-    feature_cols: Iterable[str],
+    model,
     predicted_label,
     *,
     probability: float | None = None,
     iforest_score: float | None = None,
     lstm_ae_score: float | None = None,
-    z_threshold: float = 1.5,
+    explainer=None,
     top_n: int = 6,
     context_cols: Iterable[str] = ("ambientTemp_max", "hvacMode"),
+    failure_class: int = 1,
 ) -> AlertSignal:
     """
-    Pull the features most deviant at `flagged_idx` vs this core's own baseline.
+    Explain why `flagged_idx` was flagged using SHAP attributions from the
+    trained classifier.
 
-    `core_history` is the full timeline for ONE core. Baseline is computed over
-    label==0 rows when there are enough of them, otherwise over the full history.
+    Inputs:
+      - core_history: raw (unscaled) timeline for ONE core; used for raw value
+        display, per-feature baseline mean, and the trend summary.
+      - df_with_scores: the post-scaling, post-anomaly-score dataframe whose
+        columns include everything the model was trained on (after alignment).
+      - model: trained tree-ensemble (RandomForestClassifier or similar) with
+        `predict_proba` and `feature_names_in_`.
+      - explainer: optional pre-built `shap.TreeExplainer(model)` to skip the
+        per-call construction cost.
+
+    Top features are ranked by |SHAP value| for the failure class.
     """
-    df = core_history.reset_index(drop=True)
-    row = df.iloc[flagged_idx]
+    import shap
 
-    if "label" in df.columns and (df["label"] == 0).sum() > 50:
-        baseline = df[df["label"] == 0]
+    df_raw = core_history.reset_index(drop=True)
+    df_scored = df_with_scores.reset_index(drop=True)
+    row_raw = df_raw.iloc[flagged_idx]
+
+    if "label" in df_raw.columns and (df_raw["label"] == 0).sum() > 50:
+        baseline = df_raw[df_raw["label"] == 0]
     else:
-        baseline = df
+        baseline = df_raw
 
-    deviations: list[FeatureDeviation] = []
-    for col in feature_cols:
-        if col not in df.columns:
+    X = _align_to_model(model, df_scored)
+    if explainer is None:
+        explainer = shap.TreeExplainer(model)
+    sv = explainer.shap_values(X.iloc[[flagged_idx]])
+    sv_failure = _shap_row_for_class(sv, failure_class)
+
+    feat_names = list(X.columns)
+    pairs = sorted(zip(feat_names, sv_failure), key=lambda p: abs(p[1]), reverse=True)
+
+    contributions: list[FeatureContribution] = []
+    for name, shap_val in pairs[:top_n]:
+        # Raw value + baseline: prefer raw history; fall back to the scored frame
+        # (needed for engineered cols like iforest_score / hvacMode_* one-hots).
+        if name in df_raw.columns:
+            val_raw = row_raw.get(name)
+            mu = baseline[name].astype(float).mean() if name in baseline.columns else None
+        else:
+            val_raw = float(X.iloc[flagged_idx][name])
+            mu = float(X[name].astype(float).mean())
+        if pd.isna(val_raw):
             continue
-        val = row.get(col)
-        if pd.isna(val):
-            continue
-        b = baseline[col].astype(float)
-        mu, sigma = b.mean(), b.std()
-        if not sigma or np.isnan(sigma) or sigma < 1e-9:
-            continue
-        z = (float(val) - mu) / sigma
-        if abs(z) < z_threshold:
-            continue
-        deviations.append(FeatureDeviation(
-            name=col,
-            value=float(val),
-            baseline_mean=float(mu),
-            baseline_std=float(sigma),
-            z_score=float(z),
-            direction="high" if z > 0 else "low",
+        val_f = float(val_raw)
+        mu_f = float(mu) if mu is not None and not pd.isna(mu) else val_f
+        contributions.append(FeatureContribution(
+            name=name,
+            value=val_f,
+            baseline_mean=mu_f,
+            shap_value=float(shap_val),
+            direction="high" if val_f > mu_f else "low",
+            pushes_toward="failure" if shap_val > 0 else "normal",
         ))
 
-    deviations.sort(key=lambda d: abs(d.z_score), reverse=True)
-    deviations = deviations[:top_n]
-
-    trend = _summarize_trend(df, flagged_idx, [d.name for d in deviations])
-
+    trend = _summarize_trend(df_raw, flagged_idx, [c.name for c in contributions])
     ctx = {
-        c: (None if c not in row or pd.isna(row[c]) else _coerce(row[c]))
+        c: (None if c not in row_raw or pd.isna(row_raw[c]) else _coerce(row_raw[c]))
         for c in context_cols
     }
 
     return AlertSignal(
-        core_id=str(row.get("core_id", "")),
-        timestamp=str(row.get("timestamp", "")),
+        core_id=str(row_raw.get("core_id", "")),
+        timestamp=str(row_raw.get("timestamp", "")),
         predicted_label=(int(predicted_label)
                          if isinstance(predicted_label, (int, np.integer))
                          else str(predicted_label)),
         probability=float(probability) if probability is not None else None,
         iforest_score=float(iforest_score) if iforest_score is not None else None,
         lstm_ae_score=float(lstm_ae_score) if lstm_ae_score is not None else None,
-        deviating_features=deviations,
+        contributing_features=contributions,
         context=ctx,
         trend_summary=trend,
     )
@@ -332,10 +390,13 @@ def ensure_index(
 def _signal_to_query(signal: AlertSignal) -> str:
     """Build a natural-language query string from the alert signal."""
     parts = [f"Predicted label: {signal.predicted_label}."]
-    if signal.deviating_features:
-        parts.append("Sensor features deviating from baseline:")
-        for d in signal.deviating_features:
-            parts.append(f"- {d.name} is {d.direction} (z={d.z_score:.2f})")
+    if signal.contributing_features:
+        parts.append("Top features driving the prediction (SHAP attributions):")
+        for d in signal.contributing_features:
+            parts.append(
+                f"- {d.name} = {d.value:.3g} ({d.direction} vs baseline {d.baseline_mean:.3g}); "
+                f"SHAP {d.shap_value:+.3g} → pushes toward {d.pushes_toward}"
+            )
     if signal.trend_summary:
         parts.append(f"Recent trend: {signal.trend_summary}.")
     return "\n".join(parts)
@@ -361,8 +422,8 @@ def retrieve(
     if collection is None:
         return _keyword_retrieve(signal, kb, top_k=top_k)
 
-    flagged_tags = {f"{d.name}_{d.direction}" for d in signal.deviating_features}
-    flagged_names = {d.name for d in signal.deviating_features}
+    flagged_tags = {f"{d.name}_{d.direction}" for d in signal.contributing_features}
+    flagged_names = {d.name for d in signal.contributing_features}
     # Recommender only cites fault docs; reference/maintenance docs are
     # excluded from retrieval candidates.
     docs_by_source = {d.path.name: d for d in kb if d.is_fault}
@@ -398,8 +459,8 @@ def retrieve(
 
 def _keyword_retrieve(signal: AlertSignal, kb: list[KBDoc], top_k: int = 4) -> list[KBDoc]:
     """Fallback used when no Chroma collection is supplied."""
-    flagged_tags = {f"{d.name}_{d.direction}" for d in signal.deviating_features}
-    flagged_names = {d.name for d in signal.deviating_features}
+    flagged_tags = {f"{d.name}_{d.direction}" for d in signal.contributing_features}
+    flagged_names = {d.name for d in signal.contributing_features}
     trend_words = [w for w in signal.trend_summary.lower().split() if len(w) > 3]
 
     scored: list[tuple[float, KBDoc]] = []
@@ -432,8 +493,15 @@ technicians triage early-warning alerts from a pump monitoring system. You are
 given:
 
   1. A structured "signal" describing why a unit was flagged — predicted label,
-     anomaly scores, and the sensor features that deviate from this unit's own
-     historical baseline (with z-scores and direction).
+     anomaly scores, and SHAP feature attributions from the trained Random
+     Forest classifier. Each contributing_features entry has:
+       - `shap_value`: signed contribution to the failure prediction (positive
+         pushes the model toward "failure", negative toward "normal");
+       - `direction`: whether the raw sensor value is "high" or "low" vs this
+         unit's own normal-operation baseline (`baseline_mean`);
+       - `pushes_toward`: a one-word summary of the SHAP sign.
+     Rank features by |shap_value|; use `direction` to map them onto KB
+     symptom tags (e.g. "vaporLinePressure_max_low").
   2. Retrieved knowledge-base excerpts about HVAC fault modes.
 
 Produce a holistic recommendation. Ground every claim in the retrieved KB. If
