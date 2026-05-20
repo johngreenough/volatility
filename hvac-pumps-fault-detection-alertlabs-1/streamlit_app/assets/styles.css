@@ -1,0 +1,859 @@
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined");
+
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 20;
+  vertical-align: middle;
+}
+.al-icon-sm { font-size: 18px !important; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 18 !important; }
+.al-icon-md { font-size: 22px !important; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24 !important; }
+.al-icon-lg { font-size: 28px !important; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 28 !important; }
+.al-icon-title { font-size: 1.1em; margin-right: 6px; }
+
+/* --- Streamlit chrome cleanup (keep sidebar usable) --- */
+[data-testid="stDecoration"] { display: none !important; }
+[data-testid="stToolbar"],
+[data-testid="stHeader"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+footer { visibility: hidden; }
+
+div[data-testid="stVerticalBlock"] {
+  gap: 0 !important;
+}
+
+/* Bordered containers (st.container(border=True)) – orange theme across all pages */
+.block-container div[data-testid="stVerticalBlock"] > div {
+  border-color: rgba(255, 122, 0, 0.35) !important;
+}
+/* Compare Models section – ensure same orange border */
+.st-key-compare_models_section,
+.st-key-compare_models_section [data-testid="stVerticalBlock"] > div {
+  border-color: rgba(255, 122, 0, 0.35) !important;
+  border-radius: 0.5rem;
+}
+/* --- Custom fixed header (same gradient + glow as homepage hero) --- */
+.al-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 64px;
+  background: linear-gradient(120deg, #E56D00 0%, #FF7A00 40%, #FF9F4D 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 9999;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+  overflow: hidden;
+}
+.al-header::after {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 70%);
+  top: -80px;
+  right: -80px;
+  filter: blur(10px);
+  animation: al-header-float 6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes al-header-float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(12px); }
+  100% { transform: translateY(0); }
+}
+.al-header-title {
+  position: relative;
+  z-index: 1;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  margin-left: 2rem;
+}
+
+/* --- Push content below fixed header --- */
+.block-container { padding-top: 92px !important; }
+
+@media (max-width: 640px) {
+  .block-container { padding-top: 100px !important; }
+  .al-header { height: 72px; }
+}
+
+/* --- Dashboard components --- */
+.al-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 8px 0 8px 0;
+  color: #111827;
+}
+
+.al-card {
+  height: 127px;
+  background: #FFFFFF;
+  border: 1px solid rgba(255, 122, 0, 0.28);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  margin-bottom: 1.5rem;
+}
+
+.al-card-title {
+  font-size: 12px;
+  color: #6B7280;
+  margin-bottom: 6px;
+}
+
+.al-card-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.al-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 12px 0;
+}
+
+.al-chip {
+  background: #F3F4F6;
+  border: 1px solid rgba(255, 122, 0, 0.25);
+  color: #111827;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.al-soft-note {
+  color: #6B7280;
+  font-size: 12px;
+}
+
+.curve-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(255, 122, 0, 0.28);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  margin-bottom: 1.5rem;
+}
+.curve-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.curve-sub {
+  color: #6B7280;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.curve-pill {
+  display:inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(11, 94, 215, 0.10);
+  border: 1px solid rgba(11, 94, 215, 0.18);
+  color: #0B5ED7;
+  margin-right: 6px;
+}
+
+.al-card {
+  background: #fff;
+  border: 1px solid rgba(255, 122, 0, 0.28);
+  border-radius: 16px;
+  padding: 14px 14px;
+  box-shadow: 0 2px 10px rgba(17,24,39,0.04);
+}
+
+.al-card.kpi-good   { border-left: 6px solid rgba(34,197,94,0.95); }
+.al-card.kpi-warn   { border-left: 6px solid rgba(245,158,11,0.95); }
+.al-card.kpi-bad    { border-left: 6px solid rgba(239,68,68,0.95); }
+.al-card.kpi-neutral{ border-left: 6px solid rgba(107,114,128,0.60); }
+
+.al-card-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.al-card-title{
+  font-size: 13px;
+  color: rgba(17,24,39,0.70);
+  font-weight: 700;
+}
+
+.al-card-value{
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: 800;
+  color: rgba(17,24,39,0.95);
+  letter-spacing: -0.2px;
+}
+
+.al-card-sub{
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(107,114,128,0.95);
+}
+
+/* tooltip */
+.al-info-wrap{ position:relative; display:inline-flex; align-items:center; }
+.al-info{
+  width:18px; height:18px;
+  border-radius:999px;
+  border:1px solid rgba(17,24,39,0.15);
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700;
+  color: rgba(17,24,39,0.55);
+  background: rgba(17,24,39,0.03);
+  cursor: help;
+}
+
+.al-tooltip{
+  visibility:hidden;
+  opacity:0;
+  transition: opacity .12s ease;
+  position:absolute;
+  right:0;
+  top:24px;
+  width:240px;
+  z-index:9999;
+  background:#111827;
+  color:#fff;
+  padding:10px 10px;
+  border-radius:10px;
+  font-size:12px;
+  line-height:1.25;
+}
+.al-info-wrap:hover .al-tooltip{ visibility:visible; opacity:1; }
+
+/* Show on hover */
+.al-info-wrap:hover .al-tooltip{
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.al-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(17,24,39,0.18);
+  color: rgba(17,24,39,0.65);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: help;
+  user-select: none;
+}
+
+/* --- Orange theme: buttons (shades of orange, more space). Not on Configuration page (that page uses blue). --- */
+body:not(:has(#al-config-page)) [data-testid="stButton"] > button {
+  background: #FF7A00 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 0.5rem 1.25rem !important;
+  margin: 0.5rem 0.5rem 0.5rem 0 !important;
+  font-weight: 600 !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease !important;
+}
+body:not(:has(#al-config-page)) [data-testid="stButton"] > button:hover {
+  background: #E56D00 !important;
+  box-shadow: 0 2px 8px rgba(255, 122, 0, 0.35) !important;
+}
+body:not(:has(#al-config-page)) [data-testid="stButton"] > button:active {
+  background: #CC6100 !important;
+}
+
+/* Global Overview — Active Cores cards (loaded with main stylesheet so layout never flashes) */
+body:has(#al-global-overview-page) .go-card-unit {
+  margin: 0 10px 32px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  background: #fafafa;
+}
+body:has(#al-global-overview-page) .go-card-unit .go-card {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  border-left: 5px solid #94a3b8;
+  padding: 12px 14px 10px 14px;
+  background: #fafafa;
+}
+body:has(#al-global-overview-page) .go-card-unit .go-card--normal {
+  border-left-color: #34d399;
+  background: linear-gradient(to right, rgba(52, 211, 153, 0.07), #fafafa);
+}
+body:has(#al-global-overview-page) .go-card-unit .go-card--failure {
+  border-left-color: #ef4444;
+  background: linear-gradient(to right, rgba(239, 68, 68, 0.07), #fafafa);
+}
+body:has(#al-global-overview-page) .go-card-unit .go-card--inactive {
+  border-left-color: #94a3b8;
+}
+body:has(#al-global-overview-page) .go-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+body:has(#al-global-overview-page) .go-card__id {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #0f172a;
+  margin: 0;
+}
+body:has(#al-global-overview-page) .go-card__badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 0;
+}
+body:has(#al-global-overview-page) .go-card__badge--normal {
+  background: #34d399;
+  color: #fff;
+}
+body:has(#al-global-overview-page) .go-card__badge--failure {
+  background: #ef4444;
+  color: #fff;
+}
+body:has(#al-global-overview-page) .go-card__badge--inactive {
+  background: #94a3b8;
+  color: #fff;
+}
+body:has(#al-global-overview-page) .go-card__metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+body:has(#al-global-overview-page) .go-card__chip {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+body:has(#al-global-overview-page) .go-card__chip-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+body:has(#al-global-overview-page) .go-card__chip-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+}
+body:has(#al-global-overview-page) .go-card__chip-value--over {
+  color: #dc2626 !important;
+}
+body:has(#al-global-overview-page) .go-card__chip--span2 {
+  grid-column: span 2;
+}
+/* Grey footer button: column that contains a core card (works across Streamlit border-wrapper variants) */
+body:has(#al-global-overview-page) [data-testid="column"]:has(.go-card-unit) [data-testid="stButton"] {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body:has(#al-global-overview-page) [data-testid="column"]:has(.go-card-unit) [data-testid="stButton"] > button {
+  background: #94a3b8 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 0 0 14px 14px !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+  padding: 10px 16px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  font-weight: 600 !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease !important;
+}
+body:has(#al-global-overview-page) [data-testid="column"]:has(.go-card-unit) [data-testid="stButton"] > button:hover {
+  background: #64748b !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+body:has(#al-global-overview-page) [data-testid="column"]:has(.go-card-unit) [data-testid="stButton"] > button:active {
+  background: #475569 !important;
+}
+
+/* Configuration page only: buttons blue instead of orange */
+body:has(#al-config-page) [data-testid="stButton"] > button {
+  background: #3B82F6 !important;
+  color: #fff !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+}
+body:has(#al-config-page) [data-testid="stButton"] > button:hover {
+  background: #2563EB !important;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35) !important;
+}
+body:has(#al-config-page) [data-testid="stButton"] > button:active {
+  background: #1D4ED8 !important;
+}
+/* Configuration: buttons inside expanders (Load Data, Save This Model's Paths) – same blue, explicit selector */
+body:has(#al-config-page) [data-testid="stExpander"] [data-testid="stButton"] > button {
+  background: #3B82F6 !important;
+  color: #fff !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+}
+body:has(#al-config-page) [data-testid="stExpander"] [data-testid="stButton"] > button:hover {
+  background: #2563EB !important;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35) !important;
+}
+body:has(#al-config-page) [data-testid="stExpander"] [data-testid="stButton"] > button:active {
+  background: #1D4ED8 !important;
+}
+/* --- Orange theme: expanders (Configuration / general), no background tint --- */
+[data-testid="stExpander"] {
+  border: 1px solid rgba(255, 122, 0, 0.25) !important;
+  border-radius: 8px !important;
+}
+[data-testid="stExpander"] summary {
+  color: #B35A00 !important;
+  font-weight: 600 !important;
+}
+[data-testid="stExpander"] summary:hover {
+  color: #E56D00 !important;
+}
+
+/* --- Orange theme: labels and secondary text (grey -> orange tint) --- */
+[data-testid="stExpander"] [data-testid="stMarkdown"] {
+  color: #0B1F3B;
+}
+p[data-testid="stCaptionContainer"] {
+  color: #B35A00 !important;
+}
+/* Input labels inside expanders - subtle orange tint */
+[data-testid="stExpander"] label {
+  color: #8B4510 !important;
+}
+
+/* Configuration page: info tip (emoji only, no caret); overlay so it doesn't move layout */
+.al-config-info-tip {
+  display: inline-block;
+  position: relative;
+  
+}
+.al-config-info-tip[open] {
+  overflow: visible;
+}
+.al-config-info-tip summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 1.25rem;
+  padding: 0.25rem 0.5rem;
+}
+.al-config-info-tip summary::-webkit-details-marker,
+.al-config-info-tip summary::marker {
+  display: none;
+}
+.al-config-info-tip-text {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  color: #374151;
+  font-size: 0.875rem;
+  width: 320px !important;
+  min-width: 280px !important;
+  max-width: 90vw;
+  white-space: normal !important;
+  word-wrap: normal !important;
+  overflow-wrap: normal !important;
+  line-height: 1.4;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+/* Configuration page title (orange, even higher up, space below so not touching caption) */
+.al-config-title {
+  color: #E56D00 !important;
+  font-size: 2.25rem !important;
+  font-weight: 700 !important;
+  margin-top: -2rem !important;
+  margin-bottom: 0.5rem !important;
+  padding-bottom: 0 !important;
+}
+
+/* Center action buttons in their section (Load Data, Save this model's paths) */
+.al-config-btn-center {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+.al-config-btn-center [data-testid="stButton"] {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* Button and message in the center column (perfect middle) */
+[data-testid="stExpander"] [data-testid="stHorizontalBlock"] [data-testid="column"]:nth-child(2) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+[data-testid="stExpander"] [data-testid="stHorizontalBlock"] [data-testid="column"]:nth-child(2) [data-testid="stButton"] {
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* Load Data row uses 5 columns with button in 3rd – center that column's content */
+[data-testid="stExpander"] [data-testid="stHorizontalBlock"] [data-testid="column"]:nth-child(3) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+[data-testid="stExpander"] [data-testid="stHorizontalBlock"] [data-testid="column"]:nth-child(3) [data-testid="stButton"],
+[data-testid="stExpander"] [data-testid="stHorizontalBlock"] [data-testid="column"]:nth-child(3) [data-testid="stAlert"] {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+/* Center success/error messages in the center column (e.g. Loaded data) */
+[data-testid="stExpander"] [data-testid="stHorizontalBlock"] [data-testid="column"]:nth-child(2) [data-testid="stAlert"],
+[data-testid="stExpander"] [data-testid="stHorizontalBlock"] [data-testid="column"]:nth-child(2) div[data-testid="stMarkdown"] {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Centered success pop-up (middle of screen) with x in corner */
+.al-toast-center {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 99999 !important;
+  background: #fff !important;
+  border: 1px solid rgba(255, 122, 0, 0.4) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15) !important;
+  padding: 1.25rem 2rem !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  color: #0B1F3B !important;
+  text-align: center !important;
+  max-width: 90vw !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.5rem !important;
+}
+.al-toast-center-msg {
+  display: block !important;
+}
+.al-toast-x {
+  position: absolute !important;
+  top: 0.5rem !important;
+  right: 0.75rem !important;
+  display: inline-block !important;
+  color: #6B7280 !important;
+  text-decoration: none !important;
+  font-size: 1.5rem !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  padding: 0.15rem !important;
+}
+.al-toast-x:hover {
+  color: #111827 !important;
+}
+.al-badge-row {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  margin: 0 0 8px 0;   /* space before plot */
+}
+
+.al-status-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid rgba(17,24,39,0.12);
+  background: rgba(17,24,39,0.06);
+  color: rgba(17,24,39,0.70);
+  white-space: nowrap;
+}
+
+.al-status-dot{
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.9;
+}
+
+/* Green / Orange / Grey variants */
+.al-status-green{
+  background: rgba(34,139,34,0.12);
+  border-color: rgba(34,139,34,0.22);
+  color: rgb(34,139,34);
+}
+.al-status-orange{
+  background: rgba(255,165,0,0.14);
+  border-color: rgba(255,165,0,0.26);
+  color: rgb(255,165,0);
+}
+.al-status-grey{
+  background: rgba(107,114,128,0.12);
+  border-color: rgba(107,114,128,0.22);
+  color: rgb(107,114,128);
+}
+
+.al-context-row {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.al-context-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(17,24,39,0.05);
+  color: rgba(17,24,39,0.85);
+  border: 1px solid rgba(17,24,39,0.10);
+}
+
+.al-context-pill.green {
+  background: rgba(34,197,94,0.12);
+  color: rgba(21,128,61,1);
+}
+
+.al-context-pill.orange {
+  background: rgba(245,158,11,0.15);
+  color: rgba(180,83,9,1);
+}
+
+.al-model-card {
+  height: 127px;
+  margin-top: 0px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 122, 0, 0.28);
+  background: #F9FAFB;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.al-model-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #111827;
+}
+
+.al-model-title .material-symbols-outlined {
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.al-model-row {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: 8px;
+  margin-bottom: 4px;
+  color: #374151;
+  align-items: center;
+}
+
+.al-model-row span.material-symbols-outlined {
+  font-size: 18px;
+  color: #6B7280;
+  line-height: 1;
+  vertical-align: middle;
+}
+.st-key-core_header_box {
+  border: 1px solid rgba(255,122,0,0.25);
+}
+
+.st-key-core_kpi_box {
+  border: 1px solid rgba(255,122,0,0.25);
+}
+
+.al-section-header {
+    margin: 6px 0 12px 0;
+}
+
+.al-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.al-section-subtitle {
+    font-size: 13px;
+    color: #6B7280;
+    margin-top: 2px;
+}
+
+.al-context-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2x2 */
+    gap: 10px;
+    justify-items: stretch;
+    align-items: center;
+    margin-top: 0;
+}
+
+/* Force Model interpretation + pills row to align both columns to the top */
+.al-model-interp-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+.al-model-interp-row .al-model-interp-left {
+    flex: 2;
+    min-width: 0;
+}
+.al-model-interp-row .al-model-interp-right {
+    flex: 1;
+    min-width: 0;
+}
+
+.st-key-model_interp_row [data-testid="stHorizontalBlock"] > [data-testid="column"],
+.st-key-model_interp_row [data-testid="column"] {
+    align-items: flex-start !important;
+}
+.st-key-model_interp_row [data-testid="stVerticalBlock"] > [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+    align-items: flex-start !important;
+}
+
+/* Shared pill style */
+.al-context-pill {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid rgba(255, 122, 0, 0.25);
+    background: #F9FAFB;
+    color: #374151;
+    white-space: nowrap;
+}
+
+/* Semantic coloring */
+.pill-green {
+    background: #ECFDF5;
+    border-color: #34D399;
+    color: #065F46;
+}
+
+.pill-orange {
+    background: #FFF7ED;
+    border-color: #FB923C;
+    color: #9A3412;
+}
+
+.pill-grey {
+    background: #F3F4F6;
+    border-color: #D1D5DB;
+    color: #374151;
+}
+
+/* Key predictors (Single Core + Global Overview) – same style as Model interpretation card */
+.al-key-predictors-card {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 122, 0, 0.28);
+    background: #F9FAFB;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.al-key-predictors-desc {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.4;
+}
+.go-key-predictors__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    width: 100%;
+    justify-content: flex-start;
+    align-content: flex-start;
+}
+.go-key-predictors__item {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #334155;
+}
+.go-key-predictors__item span {
+    color: #64748b;
+    font-size: 11px;
+    margin-left: 4px;
+}
+
+/* Single-core status banner (HCI: lead with one clear status) */
+.al-status-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 12px;
+    border: 1px solid;
+}
+.al-status-banner--needs-inspection {
+    background: #FEF2F2;
+    border-color: #FCA5A5;
+    color: #B91C1C;
+}
+.al-status-banner--normal {
+    background: #F0FDF4;
+    border-color: #86EFAC;
+    color: #15803D;
+}
+.al-status-banner .material-symbols-outlined {
+    font-size: 22px !important;
+}

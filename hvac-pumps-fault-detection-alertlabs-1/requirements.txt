@@ -1,0 +1,30 @@
+# HVAC Pumps Fault Detection - Dependencies
+# Dashboard
+streamlit==1.53.1
+plotly==6.3.0
+dash>=2.14.0
+dash-bootstrap-components>=1.5.0
+
+pip>=24.0
+setuptools>=68
+wheel
+
+# Data & ML
+numpy==1.26.4
+pandas==1.5.3
+scikit-learn==1.7.2
+joblib==1.5.2
+
+# LSTM (Hybrid_lstm_RF.ipynb)
+tensorflow==2.16.2
+keras==3.12.1
+
+# Plotting
+matplotlib==3.10.3
+seaborn>=0.12.0
+
+# RAG recommender (AI Recommendation page)
+anthropic>=0.40.0
+pyyaml>=6.0
+chromadb>=0.5.0
+ollama>=0.4.0  # local LLM backend (e.g. hermes3:8b); needs Ollama running
